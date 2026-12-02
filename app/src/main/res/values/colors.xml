@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--    263238-->
+    <color name="colorPrimary">#111111</color>
+    <color name="colorPrimaryVariant">#111111</color>
+    <color name="colorOnPrimary">#33FFFFFF</color>
+    <color name="colorSecondary">#FFCCCCCC</color>
+    <color name="colorSecondaryVariant">#FF444444</color>
+    <color name="colorOnSecondary">#3AFFFFFF</color>
+    <color name="background">@color/colorPrimary</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

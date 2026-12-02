@@ -1,0 +1,8 @@
+# imovie
+
+Android movie player. The bundled LibVLC sources retain their license in libvlc/COPYING.LIB. Obtain the OpenInstall SDK from its provider and place the JAR in app/libs before building.
+
+
+## Local release signing
+
+To sign release builds, create an ignored keystore.properties in the Android Gradle root (android/ for Flutter projects). Set storeFile, storePassword, keyAlias and keyPassword. Use your own signing key.

@@ -1,0 +1,143 @@
+plugins {
+    id 'com.android.application'
+    id 'kotlin-android'
+    id 'com.mob.sdk'
+    id 'kotlin-kapt'
+}
+
+def signingFile = rootProject.file('keystore.properties')
+def releaseSigning = new Properties()
+if (signingFile.isFile()) {
+    signingFile.withInputStream { releaseSigning.load(it) }
+}
+def hasReleaseSigning = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
+        .every { releaseSigning.getProperty(it) }
+
+android {
+    compileSdk 31
+
+    defaultConfig {
+        applicationId "com.github.imovie"
+        minSdk 21
+        targetSdk 30
+        versionCode 5
+        versionName "0.0.5"
+
+        ndk {
+            //选择要添加的对应 cpu 类型的 .so 库。
+            abiFilters /*'armeabi-v7a'*/ 'arm64-v8a'/*, 'x86'*/
+        }
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        vectorDrawables {
+            useSupportLibrary true
+        }
+
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments = ["room.schemaLocation": "$projectDir/schemas".toString()]
+            }
+        }
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            config {
+                storeFile rootProject.file(releaseSigning.getProperty('storeFile'))
+                storePassword releaseSigning.getProperty('storePassword')
+                keyAlias releaseSigning.getProperty('keyAlias')
+                keyPassword releaseSigning.getProperty('keyPassword')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            shrinkResources false
+            zipAlignEnabled false
+
+            versionNameSuffix "-test"
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        release {
+            if (hasReleaseSigning) signingConfig signingConfigs.config
+            minifyEnabled true
+            shrinkResources true
+            zipAlignEnabled true
+
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    kotlinOptions {
+        jvmTarget = '11'
+        useIR = true
+    }
+    buildFeatures {
+        compose true
+    }
+    composeOptions {
+        kotlinCompilerExtensionVersion libs.versions.compose.get()
+        kotlinCompilerVersion libs.versions.kotlin.get()
+    }
+    packagingOptions {
+        resources {
+            excludes += '/META-INF/{AL2.0,LGPL2.1}'
+        }
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['libs']
+        }
+    }
+}
+
+MobSDK {
+    appKey "30737c97ce202"
+    appSecret "1a0216ed5019181393686d82ab33cdad"
+    SMSSDK {}
+    permissions {
+        exclude "android.permission.READ_CONTACTS", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.QUERY_ALL_PACKAGES"
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+//    implementation project(':libvlc')
+
+    implementation(libs.bundles.necessary)
+    implementation(libs.bundles.lifecycle)
+
+    implementation(libs.bundles.compose)
+    implementation(libs.bundles.accompanist)
+    implementation(libs.constraintlayout)
+    implementation(libs.animation.graphics)
+
+    implementation(libs.bundles.room)
+    kapt libs.room.compiler
+
+    implementation(libs.paging)
+    implementation(libs.splashscreen)
+    implementation(libs.metrics.performance)
+
+//    third part
+    implementation(libs.logger)
+    implementation(libs.coil)
+    implementation(libs.bundles.http)
+    implementation(libs.vlc)
+    implementation(libs.lottie)
+    implementation(libs.mmkv)
+    implementation(libs.downloader)
+    implementation(libs.bundles.umeng)
+
+    implementation(libs.bundles.test)
+}
+
+configurations.all {
+    resolutionStrategy.cacheChangingModulesFor 0, 'seconds'
+}
