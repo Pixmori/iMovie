@@ -1,4 +1,4 @@
-# imovie
+# iMovie
 
 Android movie player. The bundled LibVLC sources retain their license in libvlc/COPYING.LIB. Obtain the OpenInstall SDK from its provider and place the JAR in app/libs before building.
 
