@@ -1,7 +1,6 @@
 package com.github.imovie
 
 import android.app.Application
-import com.fm.openinstall.OpenInstall
 import com.github.imovie.entities.AppConfig
 import com.github.imovie.utils.Constant
 import com.github.imovie.utils.DataSaver
@@ -38,7 +37,7 @@ class App : Application() {
             channel)
         if (DataSaver.INSTANCE.readData(Constant.IS_AGREEMENT, false)) {
             MobSmSS.INSTANCE.init()
-            OpenInstall.init(this)
+            InstallAttribution.init(this)
             UMConfigure.submitPolicyGrantResult(this, true)
             UMConfigure.setLogEnabled(false)
             UMConfigure.init(
