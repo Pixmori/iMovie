@@ -1,6 +1,13 @@
 buildscript {
-    dependencies {
-        classpath "com.mob.sdk:MobSDK:2018.0319.1724"
+    def mobAppKey = project.findProperty('imovieMobAppKey') ?: System.getenv('IMOVIE_MOB_APP_KEY')
+    def mobAppSecret = project.findProperty('imovieMobAppSecret') ?: System.getenv('IMOVIE_MOB_APP_SECRET')
+    if (mobAppKey && mobAppSecret) {
+        repositories {
+            maven { url 'https://mvn.mob.com/android' }
+        }
+        dependencies {
+            classpath "com.mob.sdk:MobSDK:2018.0319.1724"
+        }
     }
 }// Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {

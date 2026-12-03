@@ -1,8 +1,14 @@
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
-    id 'com.mob.sdk'
     id 'kotlin-kapt'
+}
+
+def mobAppKey = findProperty('imovieMobAppKey') ?: System.getenv('IMOVIE_MOB_APP_KEY')
+def mobAppSecret = findProperty('imovieMobAppSecret') ?: System.getenv('IMOVIE_MOB_APP_SECRET')
+def hasMobSdk = mobAppKey && mobAppSecret
+if (hasMobSdk) {
+    apply plugin: 'com.mob.sdk'
 }
 
 def signingFile = rootProject.file('keystore.properties')
@@ -96,16 +102,19 @@ android {
         main {
             jniLibs.srcDirs = ['libs']
             java.srcDir(hasOpenInstall ? 'src/openInstall/java' : 'src/noOpenInstall/java')
+            java.srcDir(hasMobSdk ? 'src/mobSdk/java' : 'src/noMobSdk/java')
         }
     }
 }
 
-MobSDK {
-    appKey providers.gradleProperty('imovieMobAppKey').orElse(providers.environmentVariable('IMOVIE_MOB_APP_KEY')).getOrElse('')
-    appSecret providers.gradleProperty('imovieMobAppSecret').orElse(providers.environmentVariable('IMOVIE_MOB_APP_SECRET')).getOrElse('')
-    SMSSDK {}
-    permissions {
-        exclude "android.permission.READ_CONTACTS", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.QUERY_ALL_PACKAGES"
+if (hasMobSdk) {
+    MobSDK {
+        appKey mobAppKey
+        appSecret mobAppSecret
+        SMSSDK {}
+        permissions {
+            exclude "android.permission.READ_CONTACTS", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.QUERY_ALL_PACKAGES"
+        }
     }
 }
 
