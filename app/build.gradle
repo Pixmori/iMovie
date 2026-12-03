@@ -13,6 +13,8 @@ if (signingFile.isFile()) {
 def hasReleaseSigning = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
         .every { releaseSigning.getProperty(it) }
 
+def hasOpenInstall = !fileTree(dir: 'libs', include: ['OpenInstall_*.jar']).isEmpty()
+
 android {
     compileSdk 31
 
@@ -93,13 +95,14 @@ android {
     sourceSets {
         main {
             jniLibs.srcDirs = ['libs']
+            java.srcDir(hasOpenInstall ? 'src/openInstall/java' : 'src/noOpenInstall/java')
         }
     }
 }
 
 MobSDK {
-    appKey "30737c97ce202"
-    appSecret "1a0216ed5019181393686d82ab33cdad"
+    appKey providers.gradleProperty('imovieMobAppKey').orElse(providers.environmentVariable('IMOVIE_MOB_APP_KEY')).getOrElse('')
+    appSecret providers.gradleProperty('imovieMobAppSecret').orElse(providers.environmentVariable('IMOVIE_MOB_APP_SECRET')).getOrElse('')
     SMSSDK {}
     permissions {
         exclude "android.permission.READ_CONTACTS", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.QUERY_ALL_PACKAGES"

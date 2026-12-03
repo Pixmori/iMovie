@@ -33,10 +33,7 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.alibaba.fastjson.JSONObject
-import com.fm.openinstall.OpenInstall
-import com.fm.openinstall.listener.AppInstallAdapter
-import com.fm.openinstall.listener.AppWakeUpAdapter
-import com.fm.openinstall.model.AppData
+import com.github.imovie.InstallAttribution
 import com.github.imovie.ui.Login
 import com.github.imovie.ui.category.CategoryListPage
 import com.github.imovie.ui.category.CategoryPage
@@ -56,6 +53,7 @@ import com.google.accompanist.pager.ExperimentalPagerApi
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
 class MainActivity : ComponentActivity() {
+    private val installAttribution = InstallAttribution(::saveInstallData)
 
     @OptIn(ExperimentalFoundationApi::class, ExperimentalAnimationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -88,37 +86,24 @@ class MainActivity : ComponentActivity() {
 //        JankStats.createAndTrack(window, executor) {
 //            Logger.e("UiNanos==${it.frameDurationUiNanos}>>>${it.isJank}")
 //        }
-        OpenInstall.getInstall(object : AppInstallAdapter() {
-            override fun onInstall(appData: AppData) {
-                saveInstallData(appData)
-            }
-        })
-        OpenInstall.getWakeUp(intent, wakeUpAdapter)
+        installAttribution.onCreate(intent)
     }
 
-    var wakeUpAdapter: AppWakeUpAdapter? = object : AppWakeUpAdapter() {
-        override fun onWakeUp(appData: AppData) {
-            saveInstallData(appData)
-        }
-    }
-
-    private fun saveInstallData(appData: AppData) {
-        appData.data?.let {
-            val data = JSONObject.parseObject(it)
-            if (null != data && data.isNotEmpty()) {
-                DataSaver.INSTANCE.saveData(Constant.KEY_INVITE_USER_ID, data.getString("uid"))
-            }
+    private fun saveInstallData(rawData: String) {
+        val data = JSONObject.parseObject(rawData)
+        if (data != null && data.isNotEmpty()) {
+            DataSaver.INSTANCE.saveData(Constant.KEY_INVITE_USER_ID, data.getString("uid"))
         }
     }
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        OpenInstall.getWakeUp(intent, wakeUpAdapter)
+        installAttribution.onNewIntent(intent)
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        wakeUpAdapter = null
+        installAttribution.onDestroy()
     }
 }
 
