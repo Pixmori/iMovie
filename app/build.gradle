@@ -98,8 +98,8 @@ android {
 }
 
 MobSDK {
-    appKey "30737c97ce202"
-    appSecret "1a0216ed5019181393686d82ab33cdad"
+    appKey (findProperty('imovieMobAppKey') ?: System.getenv('IMOVIE_MOB_APP_KEY') ?: '')
+    appSecret (findProperty('imovieMobAppSecret') ?: System.getenv('IMOVIE_MOB_APP_SECRET') ?: '')
     SMSSDK {}
     permissions {
         exclude "android.permission.READ_CONTACTS", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.QUERY_ALL_PACKAGES"
