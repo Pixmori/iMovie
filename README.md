@@ -2,6 +2,8 @@
 
 Android movie player. The bundled LibVLC sources retain their license in libvlc/COPYING.LIB. Obtain the OpenInstall SDK from its provider and place the JAR in app/libs before building.
 
+[![Download on APKPure](https://img.shields.io/badge/Android-Download%20on%20APKPure-3DDC84?logo=android&logoColor=white)](https://apkpure.com/p/com.pixmori.imovie)
+
 
 ## Local release signing
 
